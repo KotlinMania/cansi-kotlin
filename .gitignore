@@ -51,6 +51,18 @@ __pycache__/
 # Android SDK
 /.android-sdk/
 local.properties
+maven.properties
+verifier.properties
+
+# Sensitive credentials and environment files
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.keystore
+credentials*.json
 
 # Swift Package Manager / Xcode workspace state.
 #
