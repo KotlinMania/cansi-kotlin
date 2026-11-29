@@ -2,7 +2,6 @@ package io.github.kotlinmania.cansi.v3
 
 import io.github.kotlinmania.cansi.splitOnNewLine
 import io.github.kotlinmania.cansi.utf8ByteSubstring
-import io.github.kotlinmania.rustlang.core.slice.isEmpty
 import io.github.kotlinmania.rustlang.core.slice.len
 
 /**

@@ -1,7 +1,6 @@
 package io.github.kotlinmania.cansi
 
 import io.github.kotlinmania.rustlang.core.num.saturatingSub
-import io.github.kotlinmania.rustlang.core.slice.isEmpty
 import io.github.kotlinmania.rustlang.core.slice.len
 import io.github.kotlinmania.rustlang.core.str.len
 
