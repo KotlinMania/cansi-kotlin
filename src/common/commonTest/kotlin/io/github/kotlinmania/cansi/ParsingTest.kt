@@ -1,9 +1,10 @@
 // port-lint: tests src/parsing.rs
-
-package ai.solace.tui.cansi
+package io.github.kotlinmania.cansi
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class ParsingTest {
     @Test
@@ -36,5 +37,17 @@ class ParsingTest {
     fun malformedEscape() {
         val x = parse("oops\u001b[\n")
         assertEquals(emptyList(), x)
+    }
+
+    @Test
+    fun terminatedByteAndDebugFormatting() {
+        assertTrue(terminatedByte(0x40u))
+        assertTrue(terminatedByte(0x6du))
+        assertTrue(terminatedByte(0x7eu))
+        assertFalse(terminatedByte(0x3fu))
+        assertFalse(terminatedByte(0x7fu))
+
+        val m = Match(start = 7, end = 14, text = "\u001b[31;4m")
+        assertTrue(m.fmtDebug().startsWith("Match"))
     }
 }
