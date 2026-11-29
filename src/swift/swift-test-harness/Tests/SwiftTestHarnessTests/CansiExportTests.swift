@@ -1,14 +1,12 @@
 import Testing
 import Cansi
 
-private typealias CansiV3 = ExportedKotlinPackages.io.github.kotlinmania.cansi.v3
-
 @Suite("Cansi Swift Export Tests")
 struct CansiExportTests {
     @Test("Parses ANSI CSI escape sequences with UTF-8 byte offsets")
     func parseAnsiSequences() {
         let ansiText = "Hello, \u{001b}[31;4mworld\u{001b}[0m!"
-        let matches = Cansi.parse(text: ansiText)
+        let matches = parse(text: ansiText)
 
         #expect(matches.count == 2)
         #expect(matches[0].start == 7)
@@ -20,20 +18,20 @@ struct CansiExportTests {
         #expect(matches[1].text == "\u{001b}[0m")
 
         let emojiText = "👋, \u{001b}[31;4m🌍\u{001b}[0m!"
-        let emojiMatches = Cansi.parse(text: emojiText)
+        let emojiMatches = parse(text: emojiText)
         #expect(emojiMatches.count == 2)
         #expect(emojiMatches[0].start == 6)
         #expect(emojiMatches[0].end == 13)
         #expect(emojiMatches[1].start == 17)
         #expect(emojiMatches[1].end == 21)
 
-        #expect(Cansi.parse(text: "oops\u{001b}[\n").isEmpty)
+        #expect(parse(text: "oops\u{001b}[\n").isEmpty)
     }
 
     @Test("Categorises SGR colors, emphasis, and flags across v2 and v3 APIs")
     func categoriseTextAndConstructTextNoCodes() {
         let text = "\u{001b}[31;1;4mHello\u{001b}[0m, \u{001b}[92;104;2;3mWorld!\u{001b}[0m"
-        let v3Slices = Cansi.categoriseTextV3(text: text)
+        let v3Slices = categoriseTextV3(text: text)
 
         #expect(v3Slices.count == 3)
         #expect(v3Slices[0].text == "Hello")
@@ -53,23 +51,23 @@ struct CansiExportTests {
         #expect(v3Slices[2].intensity == .Faint)
         #expect(v3Slices[2].italic == true)
 
-        let plainV3 = CansiV3.constructTextNoCodes(categorisedSlices: v3Slices)
+        let plainV3 = v3.constructTextNoCodes(categorisedSlices: v3Slices)
         #expect(plainV3 == "Hello, World!")
 
-        let v2Slices = Cansi.categoriseText(text: text)
+        let v2Slices = categoriseText(text: text)
         #expect(v2Slices.count == 3)
         #expect(v2Slices[0].fgColour == .Red)
         #expect(v2Slices[0].bgColour == .Black)
         #expect(v2Slices[1].fgColour == .White)
         #expect(v2Slices[1].bgColour == .Black)
-        #expect(Cansi.constructTextNoCodes(categorisedSlices: v2Slices) == "Hello, World!")
+        #expect(constructTextNoCodes(categorisedSlices: v2Slices) == "Hello, World!")
     }
 
     @Test("Iterates across LF and CRLF lines while carrying active styles")
     func lineIteratorPreservesStylesAcrossNewlines() {
         let text = "\u{001b}[34mLine 1\r\nLine 2\nLine 3\u{001b}[0m"
-        let slices = Cansi.categoriseTextV3(text: text)
-        let iter = CansiV3.lineIter(categorisedSlices: slices)
+        let slices = categoriseTextV3(text: text)
+        let iter = v3.lineIter(categorisedSlices: slices)
 
         let line1 = iter.next()
         #expect(line1?.count == 1)
@@ -91,15 +89,15 @@ struct CansiExportTests {
 
     @Test("Validates CSI terminating byte boundaries and CategorisedSlice factories")
     func terminatedByteAndSliceHelpers() {
-        #expect(Cansi.terminatedByte(byte: 0x40))
-        #expect(Cansi.terminatedByte(byte: 0x6D))
-        #expect(Cansi.terminatedByte(byte: 0x7E))
-        #expect(!Cansi.terminatedByte(byte: 0x3F))
-        #expect(!Cansi.terminatedByte(byte: 0x7F))
+        #expect(terminatedByte(byte: 0x40))
+        #expect(terminatedByte(byte: 0x6D))
+        #expect(terminatedByte(byte: 0x7E))
+        #expect(!terminatedByte(byte: 0x3F))
+        #expect(!terminatedByte(byte: 0x7F))
 
-        let base = CansiV3.CategorisedSlice.Companion.shared.defaultStyle(text: "abc", start: 0, end: 3)
+        let base = v3.CategorisedSlice.Companion.shared.defaultStyle(text: "abc", start: 0, end: 3)
         #expect(base.fg == nil)
-        let styled = CansiV3.CategorisedSlice.Companion.shared.withStyle(
+        let styled = v3.CategorisedSlice.Companion.shared.withStyle(
             fg: .Cyan,
             bg: .Black,
             intensity: .Normal,
